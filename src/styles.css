@@ -1,0 +1,949 @@
+:root {
+  --bg-main: #050017;
+  --bg-card: #0c0624;
+  --bg-card-soft: #120a35;
+  --accent: #f973ff;           /* pink/purple glow */
+  --accent-soft: rgba(249, 115, 255, 0.15);
+  --accent-secondary: #7dd3fc; /* cyan highlights */
+  --text-main: #f9fafb;
+  --text-muted: #c4c6d8;
+  --border-subtle: #241a4a;
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --shadow-soft: 0 18px 50px rgba(0, 0, 0, 0.6);
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    "Segoe UI", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* --- GALAXY BACKGROUND (SUBTLE VERSION) --- */
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--text-main);
+
+  /* smooth deep-space sweep + very soft glows */
+  background:
+    radial-gradient(circle at 18% 20%, rgba(129, 140, 248, 0.18), transparent 60%),
+    radial-gradient(circle at 82% 70%, rgba(56, 189, 248, 0.14), transparent 60%),
+    linear-gradient(
+      135deg,
+      #050017 0%,
+      #080521 18%,
+      #130d35 45%,
+      #1d1647 70%,
+      #050017 100%
+    );
+
+  background-blend-mode: screen, screen, normal;
+  overflow-x: hidden;
+  image-rendering: optimizeQuality;
+}
+
+/* subtle starfield */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+
+  background-image:
+    radial-gradient(1px 1px at 10% 18%, rgba(255, 255, 255, 0.45) 0, transparent 55%),
+    radial-gradient(1px 1px at 78% 26%, rgba(255, 255, 255, 0.35) 0, transparent 55%),
+    radial-gradient(1px 1px at 42% 76%, rgba(255, 255, 255, 0.30) 0, transparent 55%),
+    radial-gradient(1px 1px at 64% 86%, rgba(255, 255, 255, 0.32) 0, transparent 55%),
+    radial-gradient(1px 1px at 90% 52%, rgba(255, 255, 255, 0.30) 0, transparent 55%);
+
+  background-size: 700px 700px;
+  background-repeat: repeat;
+  opacity: 0.18; /* much softer than before */
+  filter: blur(0.25px);
+}
+
+/* very soft drifting nebula */
+body::after {
+  content: "";
+  position: fixed;
+  inset: -18%;
+  z-index: -1;
+  pointer-events: none;
+
+  background:
+    radial-gradient(circle at 30% 38%, rgba(168, 85, 247, 0.22), transparent 65%),
+    radial-gradient(circle at 72% 62%, rgba(59, 130, 246, 0.18), transparent 65%);
+
+  filter: blur(140px);
+  opacity: 0.3;               /* toned down */
+  animation: drift-soft 26s infinite alternate ease-in-out;
+}
+
+@keyframes drift-soft {
+  0%   { transform: translate(-24px, -16px) scale(1); }
+  100% { transform: translate(24px, 20px) scale(1.06); }
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* Layout */
+
+.app-root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  /* slimmer header so there’s less “wasted” space */
+  padding: 10px 40px;
+
+  background: transparent;
+  backdrop-filter: none;
+  border-bottom: none;
+
+  transition: box-shadow 0.25s ease, backdrop-filter 0.25s ease;
+}
+
+.app-header.scrolled {
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 32px rgba(0, 0, 0, 0.25);
+  background: rgba(5, 0, 23, 0.25);
+}
+
+.logo-area {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.logo-moon {
+  width: 60px !important;
+  height: 60px !important;
+  display: block !important;
+  object-fit: contain !important;
+}
+
+
+
+
+/* make brand text closer to the reference: big + clean */
+.logo-text {
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-size: 18px;
+}
+
+.nav-links {
+  display: flex;
+  gap: 20px;
+}
+
+.nav-link {
+  font-size: 17px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  color: var(--text-muted);
+  border: 1px solid transparent;
+  font-weight: 500;
+}
+
+.nav-link:hover {
+  background: rgba(15, 23, 42, 0.6);
+  border-color: rgba(148, 163, 184, 0.4);
+}
+
+.nav-link.active {
+  color: #020617;
+  background: linear-gradient(
+    135deg,
+    #f973ff 0%,
+    #c084fc 45%,
+    #7dd3fc 100%
+  );
+  box-shadow: 0 10px 28px rgba(249, 115, 255, 0.45);
+  font-weight: 600;
+  border-radius: 999px;
+  border: none;
+  transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.nav-link.active:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 16px 36px rgba(249, 115, 255, 0.6);
+}
+
+.app-main {
+  flex: 1;
+  padding: 40px 40px 56px;
+}
+
+.app-footer {
+  padding: 16px 24px 24px;
+  border-top: 1px solid rgba(76, 29, 149, 0.7);
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Generic page layout */
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Buttons */
+
+.primary-button,
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 999px;
+  border: none;
+  padding: 10px 22px;
+  font-size: 15px;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    transform 0.09s ease,
+    box-shadow 0.12s ease,
+    background 0.15s ease,
+    filter 0.12s ease;
+}
+
+.primary-button {
+  background: linear-gradient(
+    135deg,
+    #f973ff 0%,
+    #c084fc 45%,
+    #7dd3fc 100%
+  );
+  color: #020617;
+  box-shadow: 0 10px 28px rgba(249, 115, 255, 0.45);
+  font-weight: 600;
+  border-radius: 999px;
+  transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.primary-button:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 16px 36px rgba(249, 115, 255, 0.6);
+}
+
+.secondary-button {
+  background: rgba(15, 23, 42, 0.85);
+  color: var(--text-main);
+  border: 1px solid rgba(148, 163, 184, 0.6);
+}
+
+.secondary-button:hover {
+  background: rgba(15, 23, 42, 1);
+}
+
+.primary-button.full-width {
+  width: 100%;
+}
+
+/* Landing page */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr);
+  gap: 40px;
+  align-items: center;     /* vertical center alignment */
+  min-height: 70vh;        /* gives the grid room to center properly */
+  padding-top: 40px;
+  padding-bottom: 40px;
+}
+
+/* hero version that should dominate first viewport */
+.hero.hero-full {
+  /* anchor content closer to the top instead of dead-center */
+  min-height: 60vh;
+  align-items: flex-start;
+  padding-top: 48px;
+}
+
+.hero-text {
+  max-width: 620px;
+}
+
+/* make hero heading feel like the reference (big and bold) */
+.hero-text h1 {
+  font-size: clamp(40px, 4.4vw, 60px);
+  line-height: 1.05;
+  margin-bottom: 18px;
+  text-shadow: 0 0 30px rgba(59, 130, 246, 0.35);
+}
+
+/* main hero paragraph (body copy) */
+.hero-text p {
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 1.8;
+  max-width: 560px;
+}
+
+.hero-actions {
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.hero-bullets {
+  margin-top: 18px;
+  padding-left: 18px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.hero-card {
+  position: relative;
+  border-radius: var(--radius-lg);
+  padding: 0;                       /* REMOVE padding */
+  overflow: hidden;
+  align-self: center;
+  background: none !important;      /* REMOVE gradient background */
+  border: none !important;          /* No border */
+  box-shadow: var(--shadow-soft);   /* Keep soft glow only */
+}
+
+.hero-card img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;                /* Ensures no inner outline */
+}
+
+.hero-card::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(244, 114, 182, 0.4) 0, transparent 55%),
+    radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.35) 0, transparent 55%);
+  opacity: 0.4;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.hero-card-label {
+  position: relative;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--accent-secondary);
+  margin-bottom: 10px;
+}
+
+.hero-card-text {
+  position: relative;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* HERO CARD IMAGE VERSION */
+.hero-card.hero-card-image {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-card-image .hero-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+
+  /* optional: soft fade to match the theme */
+  filter: brightness(0.92) contrast(1.05);
+}
+
+/* eyebrow / kicker text for hero & sections */
+.hero-kicker,
+.section-kicker {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-secondary);
+  margin-bottom: 10px;
+  opacity: 0.9;
+}
+
+/* Sections */
+
+.section {
+  margin-bottom: 40px;
+  background: none !important;   /* remove accidental background band */
+}
+
+/* landing-page sections get extra breathing room */
+.landing-section {
+  padding-top: 40px;
+  padding-bottom: 56px;
+  position: relative; /* fine to keep for spacing, but no pseudo-element */
+}
+
+.section h2 {
+  font-size: 22px;
+  margin-bottom: 18px;
+  text-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+}
+
+.landing-section h2 {
+  max-width: 540px;
+}
+
+
+.section-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+/* NEW card look */
+.info-card {
+  position: relative;
+  border-radius: 16px;
+  padding: 18px 20px 16px;
+  background: radial-gradient(circle at 0 0, rgba(148, 163, 184, 0.16), transparent 55%),
+    radial-gradient(circle at 100% 100%, rgba(56, 189, 248, 0.12), transparent 55%),
+    rgba(15, 23, 42, 0.9); /* darker, less saturated */
+  border: 1px solid rgba(148, 163, 184, 0.45); /* neutral border */
+  box-shadow: 0 14px 40px rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(12px); /* glassy */
+}
+
+/* small accent strip across the top */
+/* .info-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  border-radius: 16px 16px 0 0;
+  background: linear-gradient(
+    90deg,
+    rgba(249, 115, 255, 0.9),
+    rgba(192, 132, 252, 0.9),
+    rgba(125, 211, 252, 0.9)
+  );
+  opacity: 0.85;
+} */
+
+.info-card h3 {
+  font-size: 15px;
+  margin: 8px 0 6px;
+}
+
+.info-card p {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* Final CTA section for landing page */
+.cta-section {
+  margin-top: 12px;
+}
+
+.cta-inner {
+  border-radius: var(--radius-lg);
+  padding: 24px 26px;
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: center;
+  background: radial-gradient(
+      circle at 0 0,
+      rgba(249, 115, 255, 0.22),
+      transparent 60%
+    ),
+    radial-gradient(
+      circle at 100% 100%,
+      rgba(125, 211, 252, 0.18),
+      transparent 60%
+    ),
+    rgba(15, 23, 42, 0.96);
+  border: 1px solid rgba(88, 28, 135, 0.9);
+  box-shadow: var(--shadow-soft);
+}
+
+.cta-copy {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--text-muted);
+  max-width: 420px;
+}
+
+.cta-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Auth page */
+
+.auth-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: calc(100vh - 140px);
+}
+
+.auth-card {
+  position: relative;
+
+  /* MATCH landing-page card style exactly */
+  background: radial-gradient(circle at 0 0, rgba(148, 163, 184, 0.16), transparent 55%),
+    radial-gradient(circle at 100% 100%, rgba(56, 189, 248, 0.12), transparent 55%),
+    rgba(15, 23, 42, 0.9); /* darker, less saturated */
+
+  padding: 26px 28px 26px;
+  border-radius: var(--radius-lg);
+  max-width: 460px;
+  width: 100%;
+
+  /* neutral border */
+  border: 1px solid rgba(148, 163, 184, 0.45);
+
+  /* same soft deep shadow as other cards */
+  box-shadow: 0 14px 40px rgba(15, 23, 42, 0.75);
+}
+
+
+.auth-card h1 {
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+
+.auth-subtitle {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-label {
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.form-input {
+  background: rgba(15, 23, 42, 0.95);
+  border-radius: 999px;
+  border: 1px solid rgba(129, 140, 248, 0.9);
+  padding: 8px 12px;
+  color: var(--text-main);
+  font-size: 14px;
+}
+
+.form-input:focus {
+  outline: 2px solid rgba(249, 115, 255, 0.9);
+  outline-offset: 1px;
+}
+
+.auth-note {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Wizard */
+
+.wizard-page {
+  display: flex;
+  justify-content: center;
+  padding-top: 12px;
+}
+
+.wizard-card {
+  background:
+    radial-gradient(circle at 0 0, rgba(148, 163, 184, 0.16), transparent 55%),
+    radial-gradient(circle at 100% 100%, rgba(56, 189, 248, 0.12), transparent 55%),
+    rgba(15, 23, 42, 0.9); /* darker, subtle bluish tone */
+
+  border: 1px solid rgba(148, 163, 184, 0.45); /* neutral border */
+  box-shadow: 0 14px 40px rgba(15, 23, 42, 0.75); /* deep soft card shadow */
+
+  /* Keep your existing sizing */
+  padding: 24px 26px 22px;
+  border-radius: var(--radius-lg);
+  max-width: 780px;
+  width: 100%;
+}
+
+.wizard-section h1 {
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+
+.wizard-subtitle {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+}
+
+.wizard-actions {
+  margin-top: 36px; /* add more space between summary card + button */
+}
+
+
+/* Step progress */
+
+.step-progress {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+  align-items: center;
+}
+
+.step-item {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.step-circle {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--text-muted);
+  background: #020016;
+}
+
+.step-circle.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: 0 0 16px rgba(249, 115, 255, 0.7);
+}
+
+.step-circle.completed {
+  border-color: var(--accent-secondary);
+  background: radial-gradient(circle at 30% 0, #f973ff, #22d3ee);
+  color: #020617;
+}
+
+.step-label {
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.step-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    rgba(148, 163, 184, 0.2),
+    rgba(129, 140, 248, 0.8)
+  );
+  margin-left: 8px;
+}
+
+/* Chips */
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chip {
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.8);
+  padding: 6px 12px;
+  font-size: 13px;
+  background: rgba(15, 23, 42, 0.9);
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.chip.selected {
+  border-color: var(--accent);
+  background: radial-gradient(circle at 20% 0, #f973ff, #22d3ee);
+  color: #020617;
+  box-shadow: 0 8px 24px rgba(249, 115, 255, 0.6);
+}
+
+/* Meal grid */
+
+.meal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.meal-card {
+  text-align: left;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(76, 29, 149, 0.9);
+  background: radial-gradient(circle at 0 0, rgba(56, 189, 248, 0.15), transparent 55%),
+    rgba(15, 23, 42, 0.95);
+  padding: 14px 14px 12px;
+  cursor: pointer;
+  transition:
+    border 0.1s ease,
+    transform 0.08s ease,
+    box-shadow 0.08s ease,
+    background 0.1s ease;
+}
+
+.meal-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.9);
+}
+
+.meal-card.selected {
+  border-color: var(--accent);
+  background: radial-gradient(circle at 0 0, rgba(249, 115, 255, 0.22), transparent 55%),
+    rgba(15, 23, 42, 0.98);
+  box-shadow: 0 12px 36px rgba(249, 115, 255, 0.6);
+}
+
+.meal-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.meal-name {
+  font-size: 15px;
+  margin: 0 0 4px;
+}
+
+.meal-tag {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--accent-secondary);
+}
+
+.meal-description {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 0 0 6px;
+}
+
+.meal-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Add-ons */
+
+.addon-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.addon-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(15, 23, 42, 0.95);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  cursor: pointer;
+  color: var(--text-main); /* ensures default text inherits correctly */
+}
+
+.addon-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; /* ensures left alignment */
+  flex: 1;                 /* forces this section to TAKE the whole left side */
+}
+
+
+.addon-item h3 {
+  font-size: 14px;
+  margin: 0 0 2px;
+  color: var(--text-main); /* was black */
+}
+
+.addon-item p {
+  font-size: 13px;
+  margin: 0;
+  color: var(--text-muted); /* was black */
+}
+
+/* selected state stays consistent with your glow aesthetic */
+.addon-item.selected {
+  border-color: var(--accent);
+  background: radial-gradient(circle at 0 0, rgba(249, 115, 255, 0.2), transparent 60%),
+    rgba(15, 23, 42, 0.98);
+  box-shadow: 0 12px 36px rgba(249, 115, 255, 0.6);
+}
+
+/* Add-on pill button */
+.addon-button {
+  font-size: 13px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.7);
+  background: transparent;
+  color: var(--text-main);
+  cursor: pointer;
+  appearance: none;
+  outline: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease,
+    border-color 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.addon-button:hover {
+  background: rgba(15, 23, 42, 0.9);
+  border-color: rgba(148, 163, 184, 0.9);
+}
+
+/* When the row is selected, keep the nice glow and invert the pill */
+.addon-item.selected .addon-button {
+  background: linear-gradient(
+    135deg,
+    #f973ff 0%,
+    #c084fc 40%,
+    #7dd3fc 100%
+  );
+  color: #020617;
+  border-color: transparent;
+  box-shadow: 0 8px 24px rgba(249, 115, 255, 0.45);
+}
+
+
+/* Summary & nav */
+
+.summary-card {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(15, 23, 42, 0.98);
+  border: 1px solid rgba(76, 29, 149, 0.9);
+  font-size: 14px;
+}
+
+.summary-card p {
+  margin: 4px 0;
+}
+
+.wizard-nav {
+  margin-top: 18px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-header {
+    padding: 10px 16px;
+  }
+
+  .app-main {
+    padding-inline: 16px;
+  }
+
+  .wizard-card {
+    padding-inline: 16px;
+  }
+
+  /* stack CTA nicely on mobile */
+  .cta-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .cta-actions {
+    width: 100%;
+  }
+
+  .cta-actions .primary-button {
+    width: 100%;
+  }
+}
+
+.meal-card h3,
+.meal-card p,
+.meal-card .tag {
+  color: #e2e8f0; /* soft slate-200 white */
+}
+
+.summary-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* centers vertically */
+  gap: 12px; /* consistent spacing between lines */
+  
+  padding: 36px 32px !important; /* slightly taller card */
+  min-height: 220px; /* ensures vertical space for centering */
+
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  background: radial-gradient(circle at 0 0, rgba(148, 163, 184, 0.16), transparent 55%),
+              radial-gradient(circle at 100% 100%, rgba(56, 189, 248, 0.12), transparent 55%),
+              rgba(15, 23, 42, 0.9);
+  border-radius: 16px;
+  box-shadow: 0 14px 40px rgba(15, 23, 42, 0.75);
+}
+
+.logo-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.logo-link:hover {
+  opacity: 0.85;
+}
